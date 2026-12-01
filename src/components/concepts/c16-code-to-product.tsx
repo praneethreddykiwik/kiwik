@@ -44,7 +44,7 @@ const BUILDS: Build[] = [
   },
   {
     file: "store.tsx",
-    url: "sowcha.store",
+    url: "yourstore.com",
     code: ["<Store currency=\"INR\">", "  <Products grid={3} />", "  <Cart />", "  <Checkout upi cards />", "  <TrackOrder />", "</Store>"],
     View: ({ step }) => (
       <div className="flex h-full flex-col gap-3 p-4 sm:p-6 text-left">

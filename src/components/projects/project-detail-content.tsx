@@ -5,6 +5,7 @@ import { useParams } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, ArrowUpRight, X } from "lucide-react";
 import { primaryButton, textLink } from "@/components/layout/page-intro";
+import { COMING_SOON_LABEL, isComingSoon, isHighlighted } from "@/lib/project-showcase";
 import { CASE_NOTES, hostOf, projectState, realCaption, realText, SAMPLE_TIMELINE } from "@/data/case-notes";
 import { cn } from "@/lib/utils";
 import { useHistoryStore } from "@/stores/history-store";
@@ -53,7 +54,10 @@ export function ProjectDetailContent({ projectOverride, serverProject }: { proje
   }
 
   const note = CASE_NOTES[project.slug];
-  const state = project.heroStatusBadge || projectState(project);
+  const comingSoon = isComingSoon(project);
+  const highlighted = isHighlighted(project);
+  const liveUrl = comingSoon ? undefined : project.liveUrl;
+  const state = comingSoon ? COMING_SOON_LABEL : project.heroStatusBadge || projectState(project);
   const lead = project.heroSubtitle || project.tagline;
   const intro = realText(project.heroDescription) || realText(project.description);
   const story = (project.overviewParagraph || realText(project.longDescription) || "").split(/\n\s*\n/).map((t) => t.trim()).filter(Boolean);
@@ -78,17 +82,29 @@ export function ProjectDetailContent({ projectOverride, serverProject }: { proje
         )}
         <div className="mt-8 flex items-center gap-4">
           {project.logo && <img src={project.logo} alt="" className="h-14 w-14 rounded-2xl object-contain" />}
-          <p className={cn("text-base font-semibold", state === "Live" ? "text-[#007a78] dark:text-[#4fc3bd]" : "text-text-secondary")}>{state}</p>
+          {comingSoon ? (
+            <span className="inline-flex items-center gap-2 rounded-full bg-violet-600 px-3.5 py-1.5 text-xs font-bold uppercase tracking-[0.16em] text-white shadow-md">
+              <span className="h-1.5 w-1.5 rounded-full bg-white animate-pulse" aria-hidden="true" />
+              {COMING_SOON_LABEL}
+            </span>
+          ) : (
+            <p className="flex flex-wrap items-center gap-3">
+              {highlighted && (
+                <span className="rounded-full bg-[#008080] px-3 py-1 text-xs font-bold uppercase tracking-[0.14em] text-white">Featured</span>
+              )}
+              <span className={cn("text-base font-semibold", state === "Live" ? "text-[#007a78] dark:text-[#4fc3bd]" : "text-text-secondary")}>{state}</span>
+            </p>
+          )}
         </div>
         <h1 className="mt-3 text-5xl sm:text-7xl font-serif font-bold tracking-tight leading-[1.04]">{project.name}</h1>
         {lead && <p className="mt-4 max-w-3xl text-xl sm:text-2xl leading-snug text-text-secondary text-pretty">{lead}</p>}
         <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
-          {project.liveUrl && (
-            <a href={project.liveUrl} target="_blank" rel="noopener noreferrer" className={primaryButton}>
-              {project.heroCta1Text || `Visit ${hostOf(project.liveUrl)}`} <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+          {liveUrl && (
+            <a href={liveUrl} target="_blank" rel="noopener noreferrer" className={primaryButton}>
+              {project.heroCta1Text || `Visit ${hostOf(liveUrl)}`} <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
             </a>
           )}
-          <Link href={contact} className={project.liveUrl ? textLink : primaryButton}>We need something like this</Link>
+          <Link href={contact} className={liveUrl ? textLink : primaryButton}>We need something like this</Link>
         </div>
       </header>
 

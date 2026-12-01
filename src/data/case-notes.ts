@@ -1,3 +1,4 @@
+import { COMING_SOON_LABEL, isComingSoon } from "@/lib/project-showcase";
 /**
  * Each project from its customer's side. Taken from the project's own record;
  * a project without notes here shows its own tagline and description instead.
@@ -44,7 +45,8 @@ export const CASE_NOTES: Record<string, CaseNote> = {
 };
 
 /** What a visitor should understand from a project's status. */
-export function projectState(p: { status?: string; liveUrl?: string }): string {
+export function projectState(p: { slug?: string; status?: string; liveUrl?: string; comingSoon?: boolean }): string {
+  if (p.comingSoon || isComingSoon(p)) return COMING_SOON_LABEL;
   if (p.status === "completed") return p.liveUrl ? "Live" : "Completed";
   if (p.status === "archived") return "Archived";
   return "In progress";

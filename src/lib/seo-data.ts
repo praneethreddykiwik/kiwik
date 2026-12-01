@@ -4,6 +4,7 @@ import { cache } from "react";
 import { sql, ensureDbTables } from "@/lib/db";
 import { projects as defaultProjects } from "@/data/projects";
 import { partnerProducts as defaultProducts } from "@/data/partner-products";
+import { presentProjects } from "@/lib/project-showcase";
 
 /**
  * Server-side reads of the same records the public pages render.
@@ -29,6 +30,8 @@ export type SeoEntity = {
   techStack?: string[];
   lastModified?: Date;
   seo?: Record<string, unknown>;
+  comingSoon?: boolean;
+  highlighted?: boolean;
 };
 
 /**
@@ -87,9 +90,9 @@ export const getPublicProjects = cache(async function getPublicProjects(): Promi
     // Only fall back to seeds when the database itself is unreachable — an
     // empty table is a real state and must produce an empty list, or deleted
     // projects would reappear in the sitemap.
-    return mapped.filter((p) => isPublic(p));
+    return presentProjects(mapped.filter((p) => isPublic(p)));
   } catch {
-    return defaultProjects.map((p) => normalise(p)).filter(Boolean) as SeoEntity[];
+    return presentProjects(defaultProjects.map((p) => normalise(p)).filter(Boolean) as SeoEntity[]);
   }
 });
 

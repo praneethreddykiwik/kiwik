@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { clientKey, rateLimit } from "@/lib/rate-limit";
+import { isComingSoon } from "@/lib/project-showcase";
 
 // Groq decommissioned `llama3-8b-8192`, so every request had been failing and
 // silently falling back to the client-side canned answers. Kept in one constant
@@ -25,10 +26,10 @@ function trimProjectsContext(projects: unknown) {
     tagline: p?.tagline,
     description: typeof p?.description === "string" ? p.description.slice(0, 400) : undefined,
     category: p?.category,
-    status: p?.status,
+    status: isComingSoon(p) ? "coming soon (not launched yet, no public link)" : p?.status,
     version: p?.version,
     completionPercent: p?.completionPercent,
-    liveUrl: p?.liveUrl,
+    liveUrl: isComingSoon(p) ? undefined : p?.liveUrl,
     githubUrl: p?.githubUrl,
     techStack: Array.isArray(p?.techStack) ? p.techStack.map((t: any) => t?.name).filter(Boolean) : [],
     features: Array.isArray(p?.features)

@@ -25,13 +25,14 @@ export default function ProjectsPage() {
   const all = useMemo(
     () =>
       (Array.isArray(projects) ? projects.filter(Boolean) : [])
-        .filter((p) => (p as { visible?: boolean }).visible !== false)
-        .sort((a, b) => Number(b.status === "completed") - Number(a.status === "completed")),
+        // Order comes from useProjects: highlighted first, coming soon last.
+        .filter((p) => (p as { visible?: boolean }).visible !== false),
     [projects]
   );
   const q = search.trim().toLowerCase();
   const shown = q ? all.filter((p) => `${p.name || ""} ${p.tagline || ""}`.toLowerCase().includes(q)) : all;
   const live = all.filter((p) => projectState(p) === "Live").length;
+  const soon = all.filter((p) => p.comingSoon).length;
   const copy = cms.projectsPage || FEATURED_COPY;
 
   return (
@@ -39,7 +40,7 @@ export default function ProjectsPage() {
       <PageIntro
         title={copy.title || FEATURED_COPY.title}
         lead={copy.description || FEATURED_COPY.description}
-        points={live > 0 ? [`${live} live, with links to visit`, `${all.length - live} in progress`].filter((t) => !t.startsWith("0 ")) : undefined}
+        points={live > 0 ? [`${live} live, with links to visit`, `${all.length - live - soon} in progress`, `${soon} coming soon`].filter((t) => !t.startsWith("0 ")) : undefined}
       />
 
       {all.length >= SEARCH_FROM && (
@@ -75,7 +76,8 @@ function ProjectRow({ project, flip, first }: { project: Project; flip: boolean;
   const href = `/projects/${project.slug}`;
   return (
     <li className="grid items-center gap-8 lg:grid-cols-12 lg:gap-14">
-      <Link href={href} tabIndex={-1} aria-hidden="true" className={cn("group block overflow-hidden rounded-[28px] border border-text-primary/10 bg-bg-secondary lg:col-span-7", flip && "lg:order-2")}>
+      <Link href={href} tabIndex={-1} aria-hidden="true" className={cn("group relative block overflow-hidden rounded-[28px] border bg-bg-secondary lg:col-span-7", project.highlighted ? "border-[#008080]/50 ring-2 ring-[#008080]/35 shadow-[0_24px_60px_-24px_rgba(0,128,128,0.55)]" : "border-text-primary/10", flip && "lg:order-2")}>
+        {project.comingSoon && <ComingSoonTag className="absolute left-4 top-4 z-10" />}
         {project.coverImage ? (
           <img
             src={optimizedImage(project.coverImage, 1200)}
@@ -91,7 +93,16 @@ function ProjectRow({ project, flip, first }: { project: Project; flip: boolean;
         )}
       </Link>
       <div className="lg:col-span-5">
-        <p className={cn("text-base font-semibold", state === "Live" ? "text-[#007a78] dark:text-[#4fc3bd]" : "text-text-secondary")}>{state}</p>
+        {project.comingSoon ? (
+          <ComingSoonTag />
+        ) : (
+          <p className="flex flex-wrap items-center gap-3">
+            {project.highlighted && (
+              <span className="rounded-full bg-[#008080] px-3 py-1 text-xs font-bold uppercase tracking-[0.14em] text-white">Featured</span>
+            )}
+            <span className={cn("text-base font-semibold", state === "Live" ? "text-[#007a78] dark:text-[#4fc3bd]" : "text-text-secondary")}>{state}</span>
+          </p>
+        )}
         <h2 className="mt-1 text-4xl sm:text-5xl font-serif font-bold tracking-tight text-text-primary">{project.name}</h2>
         {note ? (
           <dl className="mt-6 space-y-5">
@@ -114,6 +125,16 @@ function ProjectRow({ project, flip, first }: { project: Project; flip: boolean;
         </div>
       </div>
     </li>
+  );
+}
+
+/** A clear, unmissable label for work that has not launched yet. */
+function ComingSoonTag({ className }: { className?: string }) {
+  return (
+    <span className={cn("inline-flex items-center gap-2 rounded-full border border-violet-500/40 bg-violet-600 px-3.5 py-1.5 text-xs font-bold uppercase tracking-[0.16em] text-white shadow-md", className)}>
+      <span className="h-1.5 w-1.5 rounded-full bg-white animate-pulse" aria-hidden="true" />
+      Coming soon
+    </span>
   );
 }
 

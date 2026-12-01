@@ -138,6 +138,9 @@ export interface Project {
   stars?: number;
   forks?: number;
   views?: number;
+  /** Set at display time (lib/project-showcase), never stored. */
+  comingSoon?: boolean;
+  highlighted?: boolean;
   deploymentStatus?: "live" | "staging" | "offline";
   license?: string;
   featured?: boolean;

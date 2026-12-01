@@ -10,12 +10,8 @@ import { cn } from "@/lib/utils";
 
 export function AppleCoverflowCarousel() {
   const rawProjects = useProjects();
-  // Include all projects from store, sorting featured projects to the top
-  const displayProjects = [...rawProjects].sort((a, b) => {
-    if (a.featured && !b.featured) return -1;
-    if (!a.featured && b.featured) return 1;
-    return (a.priority || 0) - (b.priority || 0);
-  });
+  // useProjects already orders them: highlighted first, coming soon last.
+  const displayProjects = rawProjects;
 
   const [activeIndex, setActiveIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
@@ -102,7 +98,8 @@ export function AppleCoverflowCarousel() {
               style={{ transformStyle: "preserve-3d" }}
               className={cn(
                 "absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[92%] max-w-[1150px] h-auto min-h-[460px] lg:h-[540px] rounded-[32px] bg-[#0a0a0b] shadow-[0_30px_70px_-20px_rgba(16,20,46,0.55)] overflow-hidden flex flex-col lg:flex-row cursor-pointer transition-all duration-300 transform-gpu",
-                isCenter ? "pointer-events-auto" : "pointer-events-auto hover:opacity-60"
+                isCenter ? "pointer-events-auto" : "pointer-events-auto hover:opacity-60",
+                project.highlighted && "ring-2 ring-[#2bb5ad]/70"
               )}
             >
               {/* ── 70% CINEMATIC PRODUCT VISUAL AREA ── */}
@@ -114,6 +111,11 @@ export function AppleCoverflowCarousel() {
                 {/* A project's own screenshot is the best visual it has, so it
                     wins whenever one is set. The category mock-ups below are the
                     fallback for entries that have no cover art yet. */}
+                {project.comingSoon && (
+                  <span className="absolute left-4 top-4 z-10 inline-flex items-center gap-2 rounded-full bg-violet-600 px-3.5 py-1.5 text-xs font-bold uppercase tracking-[0.16em] text-white shadow-lg">
+                    Coming soon
+                  </span>
+                )}
                 {project.coverImage && (
                   <div className="absolute inset-0">
                     <img
@@ -139,7 +141,17 @@ export function AppleCoverflowCarousel() {
               {/* The problem, and what was built for it */}
               <div className="flex w-full flex-col justify-between gap-6 bg-[#0a0a0b] p-6 text-white sm:p-8 lg:w-[38%]">
                 <div>
-                  <p className="text-sm font-semibold text-[#8fe3dd]">{projectState(project)}</p>
+                  {project.comingSoon ? (
+                    <span className="inline-flex items-center gap-2 rounded-full bg-violet-600 px-3.5 py-1.5 text-xs font-bold uppercase tracking-[0.16em] text-white">
+                      <span className="h-1.5 w-1.5 rounded-full bg-white animate-pulse" aria-hidden="true" />
+                      Coming soon
+                    </span>
+                  ) : (
+                    <p className="flex items-center gap-3 text-sm font-semibold text-[#8fe3dd]">
+                      {project.highlighted && <span className="rounded-full bg-[#008080] px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-[0.14em] text-white">Featured</span>}
+                      {projectState(project)}
+                    </p>
+                  )}
                   <h3 className="mt-1 text-3xl sm:text-4xl font-serif font-bold tracking-tight">{project.name}</h3>
                   {CASE_NOTES[project.slug] ? (
                     <dl className="mt-5 space-y-4">

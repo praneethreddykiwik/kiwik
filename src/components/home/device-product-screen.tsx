@@ -2,11 +2,14 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { ArrowUpRight, Check } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { COMING_SOON_LABEL, isComingSoon } from "@/lib/project-showcase";
 import type { Project } from "@/types";
 import type { DeviceShowcaseCard } from "@/types/site-cms-types";
 
 /** "Live" needs an address to visit; finishing a project does not make it live. */
-function statusLabel({ status, liveUrl }: Project): string | undefined {
+function statusLabel(p: Project): string | undefined {
+  const { status, liveUrl } = p;
+  if (isComingSoon(p)) return COMING_SOON_LABEL;
   if (status === "in-progress") return "In progress";
   if (status === "completed") return liveUrl ? "Live" : "Completed";
   return undefined;

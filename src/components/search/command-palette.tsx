@@ -189,8 +189,11 @@ export function CommandPalette() {
                           </div>
                         </div>
                         <div className="flex items-center gap-2">
+                          {project.comingSoon && (
+                            <span className="rounded-full bg-violet-600 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">Coming soon</span>
+                          )}
                           <div
-                            className={cn("w-2 h-2 rounded-full", {
+                            className={cn("w-2 h-2 rounded-full", project.comingSoon && "hidden", {
                               "bg-emerald-500": project.status === "completed",
                               "bg-amber-500": project.status === "in-progress",
                               "bg-rose-500": project.status === "archived",

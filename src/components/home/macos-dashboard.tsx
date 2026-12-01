@@ -24,7 +24,8 @@ type SidebarTab = "overview" | "projects" | "services" | "process";
 interface DashboardProject {
   name: string;
   tagline: string;
-  status: "live" | "beta" | "in-progress";
+  status: "live" | "beta" | "in-progress" | "coming-soon";
+  highlighted?: boolean;
   percent: number;
   category: string;
   image: string;
@@ -71,7 +72,8 @@ export function MacosDashboard() {
     slug: p.slug,
     name: p.name,
     tagline: p.tagline || p.description,
-    status: (p.status === "completed" ? "live" : "in-progress") as "live" | "beta" | "in-progress",
+    status: (p.comingSoon ? "coming-soon" : p.status === "completed" ? "live" : "in-progress") as DashboardProject["status"],
+    highlighted: p.highlighted,
     percent: p.completionPercent || 100,
     category: p.category,
     image: p.coverImage || getProjectImage(p.slug),
@@ -154,7 +156,11 @@ export function MacosDashboard() {
             </span>
             <div className="flex items-center gap-1.5 text-xs text-text-primary font-bold">
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-              <span>{dashboardShowcase.kernelStatusText || `${projects.filter((p) => p.status === "live").length} live, ${projects.filter((p) => p.status !== "live").length} in progress`}</span>
+              <span>{dashboardShowcase.kernelStatusText || [
+                `${projects.filter((p) => p.status === "live").length} live`,
+                `${projects.filter((p) => p.status === "in-progress" || p.status === "beta").length} in progress`,
+                `${projects.filter((p) => p.status === "coming-soon").length} coming soon`,
+              ].filter((t) => !t.startsWith("0 ")).join(", ")}</span>
             </div>
           </div>
         </aside>
@@ -205,7 +211,12 @@ export function MacosDashboard() {
                         <Link 
                           key={p.id} 
                           href={`/projects/${p.slug}`}
-                          className="vision-glass border border-white/50 bg-white/45 dark:bg-bg-secondary/40 rounded-2xl overflow-hidden hover:border-accent-blue/35 transition-all group flex flex-col cursor-pointer"
+                          className={cn(
+                            "vision-glass border bg-white/45 dark:bg-bg-secondary/40 rounded-2xl overflow-hidden hover:border-accent-blue/35 transition-all group flex flex-col cursor-pointer",
+                            p.highlighted
+                              ? "border-[#008080]/60 ring-2 ring-[#008080]/40 shadow-[0_12px_36px_-12px_rgba(0,128,128,0.55)]"
+                              : "border-white/50"
+                          )}
                         >
                           {/* Image area */}
                           <div className="relative h-28 overflow-hidden border-b border-divider">
@@ -218,10 +229,13 @@ export function MacosDashboard() {
                             <div className="absolute top-2 left-2 flex items-center gap-1 px-2 py-0.5 rounded-full bg-glass-bg border border-glass-border backdrop-blur-md">
                               <span className={cn(
                                 "w-1.5 h-1.5 rounded-full",
-                                p.status === "live" ? "bg-emerald-500" : "bg-amber-500"
+                                p.status === "live" ? "bg-emerald-500" : p.status === "coming-soon" ? "bg-violet-500" : "bg-amber-500"
                               )} />
                               <span className="text-[8px] font-mono font-bold capitalize text-text-primary">{p.status.replace("-", " ")}</span>
                             </div>
+                            {p.highlighted && (
+                              <span className="absolute bottom-2 left-2 rounded-full bg-[#008080] px-2 py-0.5 text-[8px] font-mono font-bold uppercase tracking-wider text-white shadow">Featured</span>
+                            )}
 
                             {/* Favorite Button */}
                             <button 

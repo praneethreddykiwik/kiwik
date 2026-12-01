@@ -259,7 +259,7 @@ export default function AdminPage() {
   const [isSavingGlobal, setIsSavingGlobal] = useState(false);
 
   // Store Hooks
-  const projects = useProjects();
+  const projects = useProjects({ raw: true });
   const { addProject, updateProject, deleteProject } = useProjectsStore();
 
   // Partner products (the Alliance showcase)

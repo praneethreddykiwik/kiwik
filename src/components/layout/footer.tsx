@@ -219,7 +219,12 @@ export function Footer() {
             <nav aria-label="Projects" className="lg:col-span-2">
               <FooterHeading>Projects</FooterHeading>
               <ul className="mt-5 space-y-3">
-                {projects.slice(0, 5).map((p) => <FooterItem key={p.slug} href={`/projects/${p.slug}`}>{p.name}</FooterItem>)}
+                {projects.slice(0, 5).map((p) => (
+                  <FooterItem key={p.slug} href={`/projects/${p.slug}`}>
+                    {p.name}
+                    {p.comingSoon && <span className="ml-2 rounded-full bg-violet-600 px-1.5 py-0.5 align-middle text-[10px] font-bold uppercase tracking-wider text-white">Coming soon</span>}
+                  </FooterItem>
+                ))}
                 <FooterItem href="/projects">All projects</FooterItem>
               </ul>
             </nav>

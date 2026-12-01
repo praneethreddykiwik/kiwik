@@ -6,10 +6,11 @@
 import { create } from "zustand";
 import { persist, createJSONStorage } from "zustand/middleware";
 import { mediaRewritingLocalStorage } from "@/lib/media";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { Project } from "@/types";
 import { projects as defaultProjects } from "@/data/projects";
 import { subscribeToEndpoint } from "@/lib/shared-poller";
+import { presentProjects } from "@/lib/project-showcase";
 
 const categoryFallbacks: Record<string, string> = {
   ai: "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=1200&q=80",
@@ -180,7 +181,12 @@ export const useProjectsStore = create<ProjectsState>()(
 );
 
 // SSR Hydration & Global DB Sync Hook
-export function useProjects() {
+/**
+ * Projects as visitors see them (highlighted first, coming-soon tagged and
+ * without live links). The admin studio passes `{ raw: true }` so it edits and
+ * saves the stored values.
+ */
+export function useProjects({ raw = false }: { raw?: boolean } = {}) {
   const [hasHydrated, setHasHydrated] = useState(false);
   const storeProjects = useProjectsStore((s) => s.projects);
   const setProjects = useProjectsStore((s) => s.setProjects);
@@ -203,6 +209,9 @@ export function useProjects() {
   // every route, not just /projects. Anything unusable is dropped before it can
   // reach a component.
   const source = hasHydrated ? storeProjects : defaultProjects;
+  // Memoised so consumers get stable objects; effects keyed on a project
+  // (e.g. the detail page's history entry) would otherwise loop.
+  return useMemo(() => {
   const sanitizedProjects = (Array.isArray(source) ? source : [])
     .filter((p): p is Project => Boolean(p && typeof p === "object" && p.id && p.slug))
     .map((p) => {
@@ -219,5 +228,6 @@ export function useProjects() {
       return p;
     });
 
-  return sanitizedProjects;
+  return raw ? sanitizedProjects : presentProjects(sanitizedProjects);
+  }, [source, raw]);
 }
