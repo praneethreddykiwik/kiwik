@@ -1,10 +1,11 @@
 "use client";
 
-import React, { useEffect, useRef } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { Bot, BarChart3, Globe, Lock, ShoppingCart, Smartphone, Workflow, CalendarCheck } from "lucide-react";
 import { GLBoundary } from "@/components/gl/gl-boundary";
 import { useGL } from "@/components/gl/use-gl";
+import { MARK_SLOT, MARK_STILL } from "@/components/gl/mark-still";
 import { HeroShell, SLOT } from "./hero-shell";
 
 const LiquidLogo = dynamic(() => import("@/components/gl/liquid-logo"), { ssr: false });
@@ -35,6 +36,12 @@ export function MetalOrbitVisual({ className = "", glow = true }: { className?: 
   const mark = useRef<HTMLDivElement>(null);
   const items = useRef<(HTMLAnchorElement | null)[]>([]);
   const gl = useGL(mark);
+  // The still hides only while the live metal is actually on screen.
+  const [metal, setMetal] = useState(false);
+  const showMetal = useCallback(() => setMetal(true), []);
+  useEffect(() => {
+    if (gl !== "on") setMetal(false);
+  }, [gl]);
 
   useEffect(() => {
     const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -96,13 +103,15 @@ export function MetalOrbitVisual({ className = "", glow = true }: { className?: 
         <div aria-hidden="true" className="absolute left-1/2 top-1/2 h-[80%] sm:h-[60%] w-[min(84%,1280px)] -translate-x-1/2 -translate-y-1/2 rounded-[50%] border border-text-primary/15" />
         {/* A soft light behind the mark, so the metal has something to reflect. */}
         {glow && <div aria-hidden="true" className="absolute left-1/2 top-1/2 h-[70%] aspect-square -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(91,108,255,0.22),rgba(13,138,128,0.12)_45%,transparent_70%)] blur-2xl" />}
-        <div ref={mark} className="absolute left-1/2 top-1/2 z-20 h-[40%] sm:h-[62%] aspect-square -translate-x-1/2 -translate-y-1/2">
-          {gl === "on" ? (
-            <GLBoundary fallback={<img src="/kiwik-mark.svg" alt="" className="h-full w-full object-contain" />}>
-              <LiquidLogo />
-            </GLBoundary>
-          ) : (
-            <img src="/kiwik-mark.svg" alt="" className="h-full w-full object-contain p-[12%]" />
+        <div ref={mark} className={MARK_SLOT}>
+          {/* The still is always there; the live metal fades in over it when ready. */}
+          <img src={MARK_STILL} alt="" fetchPriority="high" decoding="async" className={metal && gl === "on" ? "h-full w-full object-contain opacity-0" : "h-full w-full object-contain"} />
+          {gl === "on" && (
+            <div className="absolute inset-0">
+              <GLBoundary fallback={null}>
+                <LiquidLogo onShown={showMetal} />
+              </GLBoundary>
+            </div>
           )}
         </div>
         <ul aria-label="What Kiwik builds">

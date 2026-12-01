@@ -7,12 +7,20 @@ import dynamic from "next/dynamic";
 import { ArrowRight } from "lucide-react";
 import { useSiteCMS } from "@/stores/site-cms-store";
 import { HERO_COPY } from "@/data/home-content";
+import { MARK_SLOT, MARK_STILL } from "@/components/gl/mark-still";
 
 // The orbit's box, sized so the whole hero fits one screen.
 const ORBIT_BOX = "relative mx-auto w-full max-w-[1500px] h-[300px] sm:h-[clamp(220px,37svh,420px)]";
 const MetalOrbit = dynamic(() => import("@/components/concepts/c13-metal-orbit").then((m) => m.MetalOrbitVisual), {
   ssr: false,
-  loading: () => <div className={ORBIT_BOX} />,
+  // The mark is in the server HTML, so it is on screen before any script runs.
+  loading: () => (
+    <div className={ORBIT_BOX}>
+      <div className={MARK_SLOT}>
+        <img src={MARK_STILL} alt="" fetchPriority="high" decoding="async" className="h-full w-full object-contain" />
+      </div>
+    </div>
+  ),
 });
 
 export function MeliusHero() {

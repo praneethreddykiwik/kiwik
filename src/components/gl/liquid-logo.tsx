@@ -8,7 +8,7 @@
  * the library's own toProcessedLiquidMetal().
  */
 
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { ShaderMount } from "@paper-design/shaders-react";
 import { defaultObjectSizing, getShaderColorFromString, liquidMetalFragmentShader, LiquidMetalShapes, ShaderFitOptions } from "@paper-design/shaders";
 
@@ -38,10 +38,45 @@ const UNIFORMS = {
 
 const MIPMAPS = ["u_image"];
 
-export default function LiquidLogo() {
+export default function LiquidLogo({ onShown }: { onShown?: () => void }) {
+  // Mount the shader only once its texture is decoded, then fade it in over
+  // the still frame. Mounting earlier showed an empty canvas while it loaded.
+  const [loaded, setLoaded] = useState(false);
+  const [shown, setShown] = useState(false);
+
+  useEffect(() => {
+    let live = true;
+    const img = new Image();
+    img.src = UNIFORMS.u_image;
+    img.decode().then(() => live && setLoaded(true), () => live && setLoaded(true));
+    return () => {
+      live = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!loaded) return;
+    // Two frames: one for the canvas to mount, one for its first draw.
+    let b = 0;
+    const a = requestAnimationFrame(() => {
+      b = requestAnimationFrame(() => setShown(true));
+    });
+    return () => {
+      cancelAnimationFrame(a);
+      cancelAnimationFrame(b);
+    };
+  }, [loaded]);
+
+  useEffect(() => {
+    if (!shown || !onShown) return;
+    const t = window.setTimeout(onShown, 450); // after the fade
+    return () => window.clearTimeout(t);
+  }, [shown, onShown]);
+
+  if (!loaded) return null;
   return (
     <ShaderMount
-      style={{ width: "100%", height: "100%" }}
+      style={{ width: "100%", height: "100%", opacity: shown ? 1 : 0, transition: "opacity 400ms ease-out" }}
       fragmentShader={liquidMetalFragmentShader}
       uniforms={UNIFORMS}
       mipmaps={MIPMAPS}
