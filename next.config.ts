@@ -74,6 +74,8 @@ const nextConfig: NextConfig = {
    */
   async rewrites() {
     return [
+      // Animated pitch deck: one static page in public/deck.
+      { source: "/deck", destination: "/deck/index.html" },
       {
         source: "/media/:path*",
         destination: "https://ynueobhylfxnilqldisy.supabase.co/storage/v1/object/public/:path*",
